@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | PropTrust</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <!-- Unified Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-pt bg-white">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-pt" href="index.html">
+                <i class="bi bi-shield-check brand-shield"></i>
+                <span>Prop<span class="text-primary">Trust</span></span>
+            </a>
+            <div class="ms-auto">
+                <a href="register.html" class="btn btn-pt-outline btn-sm">Create Account</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-7 col-lg-5">
+                    <div class="card p-4 p-md-5 border-0 shadow rounded-4 bg-white">
+                        <div class="text-center mb-4">
+                            <div class="rounded-circle bg-primary bg-opacity-10 text-primary mx-auto d-flex align-items-center justify-content-center mb-2" style="width: 56px; height: 56px; font-size: 1.6rem;">
+                                <i class="bi bi-shield-lock-fill"></i>
+                            </div>
+                            <h3 class="fw-bold text-dark m-0">Sign In to PropTrust</h3>
+                            <p class="text-muted small mt-1">Access verified listings, scheduled visits, and manage listings</p>
+                        </div>
+
+                        <div id="loginAlertBox" class="d-none alert alert-danger small p-2 mb-3"></div>
+
+                        <form id="loginForm" onsubmit="handleLogin(event)">
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Email Address</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-envelope"></i></span>
+                                    <input type="email" id="loginEmail" class="form-control" required placeholder="name@example.com">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Password</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-key"></i></span>
+                                    <input type="password" id="loginPassword" class="form-control" required placeholder="Enter password">
+                                </div>
+                            </div>
+
+                            <button type="submit" id="btnLoginSubmit" class="btn btn-pt-primary w-100 py-2 fw-bold mb-3">
+                                Sign In <i class="bi bi-arrow-right ms-1"></i>
+                            </button>
+                        </form>
+
+                        <!-- Academic / Demo Evaluation Quick-Fill Buttons -->
+                        <div class="p-3 bg-light rounded-3 border mt-2">
+                            <span class="small fw-bold text-secondary d-block mb-2 text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                                <i class="bi bi-lightning-charge-fill text-warning me-1"></i> 1-Click Demo Evaluation Profiles
+                            </span>
+                            <div class="d-grid gap-1">
+                                <button type="button" class="btn btn-sm btn-outline-primary text-start" onclick="fillCredentials('admin@proptrust.com', 'Password@123')">
+                                    <i class="bi bi-shield-fill-check me-1"></i> <strong>Admin</strong> (admin@proptrust.com)
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-success text-start" onclick="fillCredentials('owner1@proptrust.com', 'Password@123')">
+                                    <i class="bi bi-house-check-fill me-1"></i> <strong>Owner</strong> (owner1@proptrust.com)
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-info text-start" onclick="fillCredentials('buyer@proptrust.com', 'Password@123')">
+                                    <i class="bi bi-person-fill me-1"></i> <strong>Buyer</strong> (buyer@proptrust.com)
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary text-start" onclick="fillCredentials('tenant@proptrust.com', 'Password@123')">
+                                    <i class="bi bi-person-badge-fill me-1"></i> <strong>Tenant</strong> (tenant@proptrust.com)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-4 text-muted small">
+                            Don't have an account? <a href="register.html" class="text-primary fw-bold text-decoration-none">Create Account</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-pt">
+        <div class="container text-center small text-muted">
+            PropTrust – Smart Real Estate Marketplace &copy; 2026. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+
+    <script>
+        function fillCredentials(email, password) {
+            document.getElementById('loginEmail').value = email;
+            document.getElementById('loginPassword').value = password;
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const btn = document.getElementById('btnLoginSubmit');
+            const alertBox = document.getElementById('loginAlertBox');
+
+            alertBox.classList.add('d-none');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Authenticating...';
+
+            try {
+                const res = await PropTrustAPI.login(email, password);
+                PropTrustAPI.showToast(`Welcome back, ${res.fullName}!`, 'success');
+
+                // Redirect based on role
+                setTimeout(() => {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    if (urlParams.has('redirect')) {
+                        window.location.href = urlParams.get('redirect');
+                        return;
+                    }
+
+                    if (res.role === 'ADMIN') {
+                        window.location.href = 'dashboard-admin.html';
+                    } else if (res.role === 'OWNER') {
+                        window.location.href = 'dashboard-owner.html';
+                    } else {
+                        window.location.href = 'dashboard-user.html';
+                    }
+                }, 400);
+            } catch (err) {
+                alertBox.textContent = err.message || 'Invalid email or password';
+                alertBox.classList.remove('d-none');
+                btn.disabled = false;
+                btn.innerHTML = 'Sign In <i class="bi bi-arrow-right ms-1"></i>';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('msg')) {
+                const alertBox = document.getElementById('loginAlertBox');
+                alertBox.textContent = urlParams.get('msg');
+                alertBox.className = 'alert alert-warning small p-2 mb-3';
+                alertBox.classList.remove('d-none');
+            }
+        });
+    </script>
+</body>
+</html>

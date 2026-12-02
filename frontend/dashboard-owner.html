@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Portal – Manage Properties & Visits | PropTrust</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <!-- Unified Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-pt bg-white">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-pt" href="index.html">
+                <i class="bi bi-shield-check brand-shield"></i>
+                <span>Prop<span class="text-primary">Trust</span></span>
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <a href="properties.html" class="btn btn-outline-secondary btn-sm d-none d-md-inline-block">Browse Website</a>
+                <div id="navbarAuthSection"></div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="py-4">
+        <div class="container">
+            <!-- Header Bar -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                <div>
+                    <h2 class="fw-bold text-dark m-0">Owner Dashboard</h2>
+                    <span class="text-muted small">Manage property portfolio, document verifications, enquiries and visits</span>
+                </div>
+                <div>
+                    <button class="btn btn-pt-primary" data-bs-toggle="modal" data-bs-target="#addPropertyModal">
+                        <i class="bi bi-plus-circle me-1"></i> Add New Property
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-lg-3">
+                    <div class="stat-kpi-card">
+                        <div class="stat-icon-wrapper bg-primary bg-opacity-10 text-primary">
+                            <i class="bi bi-building"></i>
+                        </div>
+                        <div>
+                            <span class="text-muted small d-block">Total Listings</span>
+                            <h3 class="fw-bold m-0" id="kpiTotalListings">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="stat-kpi-card">
+                        <div class="stat-icon-wrapper bg-success bg-opacity-10 text-success">
+                            <i class="bi bi-patch-check-fill"></i>
+                        </div>
+                        <div>
+                            <span class="text-muted small d-block">Verified Listings</span>
+                            <h3 class="fw-bold m-0 text-success" id="kpiVerifiedListings">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="stat-kpi-card">
+                        <div class="stat-icon-wrapper bg-info bg-opacity-10 text-info">
+                            <i class="bi bi-chat-left-dots"></i>
+                        </div>
+                        <div>
+                            <span class="text-muted small d-block">Enquiries Received</span>
+                            <h3 class="fw-bold m-0" id="kpiEnquiries">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="stat-kpi-card">
+                        <div class="stat-icon-wrapper bg-warning bg-opacity-10 text-warning">
+                            <i class="bi bi-calendar2-check"></i>
+                        </div>
+                        <div>
+                            <span class="text-muted small d-block">Scheduled Visits</span>
+                            <h3 class="fw-bold m-0" id="kpiVisits">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Tabs -->
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-header bg-white border-bottom p-0">
+                    <ul class="nav nav-tabs border-0 px-3 pt-2" id="ownerTabs" role="tablist">
+                        <li class="nav-item">
+                            <button class="nav-link active fw-semibold" id="listings-tab" data-bs-toggle="tab" data-bs-target="#tabListings" type="button">
+                                <i class="bi bi-house-door me-1"></i> My Properties
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link fw-semibold" id="enquiries-tab" data-bs-toggle="tab" data-bs-target="#tabEnquiries" type="button" onclick="loadOwnerEnquiries()">
+                                <i class="bi bi-envelope me-1"></i> Enquiries Received
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link fw-semibold" id="visits-tab" data-bs-toggle="tab" data-bs-target="#tabVisits" type="button" onclick="loadOwnerVisits()">
+                                <i class="bi bi-calendar-event me-1"></i> Scheduled Visits
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card-body p-4">
+                    <div class="tab-content" id="ownerTabContent">
+                        <!-- Listings Tab -->
+                        <div class="tab-pane fade show active" id="tabListings" role="tabpanel">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr class="small text-uppercase text-secondary">
+                                            <th>Property</th>
+                                            <th>Category</th>
+                                            <th>Price</th>
+                                            <th>Freshness / Expiry</th>
+                                            <th>Verification</th>
+                                            <th>Status</th>
+                                            <th class="text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="ownerPropertiesTableBody">
+                                        <tr>
+                                            <td colspan="7" class="text-center py-4 text-muted">Loading your properties...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Enquiries Tab -->
+                        <div class="tab-pane fade" id="tabEnquiries" role="tabpanel">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr class="small text-uppercase text-secondary">
+                                            <th>Listing</th>
+                                            <th>Visitor Contact</th>
+                                            <th>Message</th>
+                                            <th>Status</th>
+                                            <th>Your Reply</th>
+                                            <th class="text-end">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="ownerEnquiriesTableBody">
+                                        <tr>
+                                            <td colspan="6" class="text-center py-4 text-muted">Loading enquiries...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Visits Tab -->
+                        <div class="tab-pane fade" id="tabVisits" role="tabpanel">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr class="small text-uppercase text-secondary">
+                                            <th>Property</th>
+                                            <th>Visitor Contact</th>
+                                            <th>Date & Time</th>
+                                            <th>Tour Mode</th>
+                                            <th>Status</th>
+                                            <th>Notes</th>
+                                            <th class="text-end">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="ownerVisitsTableBody">
+                                        <tr>
+                                            <td colspan="7" class="text-center py-4 text-muted">Loading visits...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal: Add New Property -->
+    <div class="modal fade" id="addPropertyModal" tabindex="-1" aria-labelledby="addPropertyModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-dark" id="addPropertyModalLabel">
+                        <i class="bi bi-plus-circle me-1 text-primary"></i> List New Property on PropTrust
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="addPropertyForm" onsubmit="handleCreateProperty(event)">
+                        <!-- Basic Details -->
+                        <h6 class="fw-bold text-primary mb-3">1. Basic Information</h6>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Property Title *</label>
+                            <input type="text" id="propTitle" class="form-control" required placeholder="e.g. Spacious 3 BHK High-Rise in Baner with Scenic Views">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Description *</label>
+                            <textarea id="propDescription" class="form-control" rows="3" required placeholder="Describe layout, features, connectivity..."></textarea>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Listing Category *</label>
+                                <select id="propCategory" class="form-select" required>
+                                    <option value="SALE">For Sale</option>
+                                    <option value="RENT">For Rent</option>
+                                    <option value="PG">PG / Co-Living</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Property Type *</label>
+                                <select id="propType" class="form-select" required>
+                                    <option value="APARTMENT">Apartment / Flat</option>
+                                    <option value="VILLA">Villa</option>
+                                    <option value="INDEPENDENT_HOUSE">Independent House</option>
+                                    <option value="PG_ROOM">PG Room</option>
+                                    <option value="COMMERCIAL">Commercial Office</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Pricing -->
+                        <h6 class="fw-bold text-primary mb-3 mt-4">2. Pricing & Financials</h6>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Expected Price (₹) *</label>
+                                <input type="number" id="propPrice" class="form-control" required placeholder="e.g. 7500000">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Security Deposit (₹)</label>
+                                <input type="number" id="propDeposit" class="form-control" placeholder="0">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Monthly Maintenance (₹)</label>
+                                <input type="number" id="propMaintenance" class="form-control" placeholder="0">
+                            </div>
+                        </div>
+
+                        <!-- Location -->
+                        <h6 class="fw-bold text-primary mb-3 mt-4">3. Location & Address</h6>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Street Address *</label>
+                            <input type="text" id="propAddress" class="form-control" required placeholder="e.g. Flat 602, Tower B, Pan Card Club Road">
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Society / Project Name</label>
+                                <input type="text" id="propSociety" class="form-control" placeholder="e.g. Godrej Horizon">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">City *</label>
+                                <select id="propCity" class="form-select" required>
+                                    <option value="Pune">Pune</option>
+                                    <option value="Mumbai">Mumbai</option>
+                                    <option value="Bangalore">Bangalore</option>
+                                    <option value="Hyderabad">Hyderabad</option>
+                                    <option value="Delhi">Delhi NCR</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">State *</label>
+                                <select id="propState" class="form-select" required>
+                                    <option value="Maharashtra">Maharashtra</option>
+                                    <option value="Karnataka">Karnataka</option>
+                                    <option value="Delhi">Delhi</option>
+                                    <option value="Tamil Nadu">Tamil Nadu</option>
+                                    <option value="Telangana">Telangana</option>
+                                    <option value="Uttar Pradesh">Uttar Pradesh</option>
+                                    <option value="Gujarat">Gujarat</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Pincode</label>
+                                <input type="text" id="propPincode" class="form-control" placeholder="411045">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Prominent Landmark</label>
+                                <input type="text" id="propLandmark" class="form-control" placeholder="Near Metro Station">
+                            </div>
+                        </div>
+
+                        <!-- Specs -->
+                        <h6 class="fw-bold text-primary mb-3 mt-4">4. Dimensions & Specifications</h6>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-3">
+                                <label class="form-label small fw-bold">BHK Count</label>
+                                <input type="number" id="propBhk" class="form-control" value="2" min="1" max="10">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-bold">Bathrooms</label>
+                                <input type="number" id="propBathrooms" class="form-control" value="2" min="1" max="10">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-bold">Balconies</label>
+                                <input type="number" id="propBalcony" class="form-control" value="1" min="0" max="5">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-bold">Carpet Area (sqft)</label>
+                                <input type="number" id="propCarpetArea" class="form-control" placeholder="1100">
+                            </div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Furnishing Status</label>
+                                <select id="propFurnishing" class="form-select">
+                                    <option value="UNFURNISHED">Unfurnished</option>
+                                    <option value="SEMI_FURNISHED" selected>Semi-Furnished</option>
+                                    <option value="FULLY_FURNISHED">Fully-Furnished</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Parking Availability</label>
+                                <select id="propParking" class="form-select">
+                                    <option value="NONE">None</option>
+                                    <option value="TWO_WHEELER">Two Wheeler</option>
+                                    <option value="FOUR_WHEELER">Four Wheeler</option>
+                                    <option value="BOTH" selected>Both (Car + Bike)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Construction Status</label>
+                                <select id="propStatus" class="form-select">
+                                    <option value="READY_TO_MOVE" selected>Ready to Move</option>
+                                    <option value="UNDER_CONSTRUCTION">Under Construction</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">RERA Registration ID (if applicable)</label>
+                            <input type="text" id="propRera" class="form-control" placeholder="e.g. P52100024981">
+                        </div>
+
+                        <!-- Amenities -->
+                        <h6 class="fw-bold text-primary mb-3 mt-4">5. Amenities</h6>
+                        <div id="amenitiesCheckboxes" class="row g-2 mb-3">
+                            <div class="col-12 text-muted small">Loading amenities...</div>
+                        </div>
+
+                        <!-- Images Upload -->
+                        <h6 class="fw-bold text-primary mb-3 mt-4">6. Property Photographs</h6>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Upload Photos (Multiple allowed)</label>
+                            <input type="file" id="propImages" class="form-control" multiple accept="image/*">
+                            <div class="form-text small">Upload clear interior, exterior, and floor plan images. First photo will be featured.</div>
+                        </div>
+
+                        <button type="submit" id="btnSubmitProperty" class="btn btn-pt-primary w-100 py-2 fw-bold mt-3">
+                            <i class="bi bi-cloud-upload me-1"></i> Submit Property Listing
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Upload Verification Documents -->
+    <div class="modal fade" id="uploadDocsModal" tabindex="-1" aria-labelledby="uploadDocsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header bg-success bg-opacity-10 border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-success" id="uploadDocsModalLabel">
+                        <i class="bi bi-shield-check me-1"></i> Apply for Verified Badge
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-muted small">
+                        Upload legal documentation to undergo platform verification. Verified listings get 3x higher view rates and the green trust badge.
+                    </p>
+                    <form id="docsForm" onsubmit="handleUploadDocs(event)">
+                        <input type="hidden" id="docPropertyId">
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">RERA Registration Number (Optional)</label>
+                            <input type="text" id="docRera" class="form-control" placeholder="e.g. P52100024981">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Ownership Document (Sale Deed / Index II) *</label>
+                            <input type="file" id="docOwnership" class="form-control" accept=".pdf,image/*">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Identity Proof (Aadhaar / PAN / Passport) *</label>
+                            <input type="file" id="docIdentity" class="form-control" accept=".pdf,image/*">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Latest Utility or Municipal Tax Receipt</label>
+                            <input type="file" id="docTax" class="form-control" accept=".pdf,image/*">
+                        </div>
+
+                        <button type="submit" id="btnSubmitDocs" class="btn btn-success w-100 py-2 fw-bold">
+                            <i class="bi bi-cloud-arrow-up me-1"></i> Submit Documents for Review
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Reply to Enquiry -->
+    <div class="modal fade" id="replyEnquiryModal" tabindex="-1" aria-labelledby="replyEnquiryModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-dark" id="replyEnquiryModalLabel">Reply to Visitor Enquiry</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <input type="hidden" id="replyEnquiryId">
+                    <div class="p-3 bg-light rounded-3 mb-3 border">
+                        <div class="fw-bold small text-dark" id="replyVisitorName">Visitor</div>
+                        <div class="text-muted small" id="replyVisitorMessage">Message</div>
+                    </div>
+                    <form onsubmit="handleSendReply(event)">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Your Response</label>
+                            <textarea id="replyText" class="form-control" rows="3" required placeholder="Type your response to the buyer or tenant..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-pt-primary w-100 py-2 fw-bold">Send Reply</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+
+    <script>
+        let ownerProperties = [];
+
+        async function loadOwnerDashboardData() {
+            try {
+                ownerProperties = await PropTrustAPI.getOwnerProperties();
+                renderPropertiesTable(ownerProperties);
+
+                // Update KPIs
+                document.getElementById('kpiTotalListings').textContent = ownerProperties.length;
+                const verifiedCount = ownerProperties.filter(p => p.verified).length;
+                document.getElementById('kpiVerifiedListings').textContent = verifiedCount;
+
+                // Load initial counts for enquiries & visits
+                const enquiries = await PropTrustAPI.getOwnerEnquiries();
+                document.getElementById('kpiEnquiries').textContent = enquiries.length;
+
+                const visits = await PropTrustAPI.getOwnerVisits();
+                document.getElementById('kpiVisits').textContent = visits.length;
+            } catch (err) {
+                console.error('Failed to load owner data:', err);
+            }
+        }
+
+        function renderPropertiesTable(list) {
+            const tbody = document.getElementById('ownerPropertiesTableBody');
+            if (list.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <i class="bi bi-building-add fs-2 text-muted mb-2 d-block"></i>
+                            <h6 class="fw-bold">No Properties Listed Yet</h6>
+                            <p class="text-muted small">Click "Add New Property" to publish your first listing.</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = list.map(p => {
+                const img = p.primaryImageUrl || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=100&q=80';
+                const isExpired = p.availabilityStatus === 'EXPIRED';
+
+                const verifiedBadge = p.verified ? 
+                    `<span class="badge-verified"><i class="bi bi-patch-check-fill"></i> Verified</span>` : 
+                    `<span class="badge-pending">${p.verificationStatus}</span>`;
+
+                return `
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="${img}" class="rounded-2" style="width: 52px; height: 52px; object-fit: cover;">
+                                <div>
+                                    <a href="property-details.html?id=${p.id}" class="fw-bold text-dark text-decoration-none d-block">${p.title}</a>
+                                    <small class="text-muted">${p.address}, ${p.city}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="badge bg-light text-dark border">${p.category}</span></td>
+                        <td><strong class="text-primary">${PropTrustAPI.formatPrice(p.price, p.category)}</strong></td>
+                        <td>
+                            ${isExpired ? `
+                                <span class="badge-expired"><i class="bi bi-exclamation-circle me-1"></i> Expired (30d)</span>
+                            ` : `
+                                <div class="small fw-semibold text-dark">${p.daysRemaining || 30} days left</div>
+                                <div class="progress" style="height: 4px; width: 80px;">
+                                    <div class="progress-bar bg-success" style="width: ${((p.daysRemaining || 30) / 30) * 100}%"></div>
+                                </div>
+                            `}
+                        </td>
+                        <td>${verifiedBadge}</td>
+                        <td>
+                            <span class="badge ${isExpired ? 'bg-danger' : (p.availabilityStatus === 'AVAILABLE' ? 'bg-success' : 'bg-secondary')}">
+                                ${p.availabilityStatus}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-light border" type="button" data-bs-toggle="dropdown">
+                                    <i class="bi bi-three-dots-vertical"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                    ${isExpired ? `
+                                        <li><button class="dropdown-item text-success fw-bold" onclick="reactivateListing(${p.id})"><i class="bi bi-arrow-repeat me-2"></i>Confirm Availability & Reactivate</button></li>
+                                    ` : ''}
+                                    ${!p.verified ? `
+                                        <li><button class="dropdown-item text-primary" onclick="openDocsModal(${p.id})"><i class="bi bi-shield-check me-2"></i>Upload Verification Docs</button></li>
+                                    ` : ''}
+                                    <li><a class="dropdown-item" href="property-details.html?id=${p.id}"><i class="bi bi-eye me-2"></i>View Public Listing</a></li>
+                                    <li><button class="dropdown-item" onclick="toggleSoldRented(${p.id}, '${p.availabilityStatus}')"><i class="bi bi-check2-circle me-2"></i>Mark Available / Reserved</button></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><button class="dropdown-item text-danger" onclick="deleteListing(${p.id})"><i class="bi bi-trash me-2"></i>Delete Listing</button></li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function loadOwnerEnquiries() {
+            const tbody = document.getElementById('ownerEnquiriesTableBody');
+            try {
+                const list = await PropTrustAPI.getOwnerEnquiries();
+                if (list.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">No buyer/tenant enquiries received yet.</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = list.map(e => `
+                    <tr>
+                        <td><strong>${e.propertyTitle}</strong></td>
+                        <td>
+                            <div class="fw-semibold text-dark">${e.name}</div>
+                            <div class="small text-muted">${e.email} | ${e.phone}</div>
+                        </td>
+                        <td style="max-width: 250px;" class="small">${e.message}</td>
+                        <td>
+                            <span class="badge ${e.status === 'RESPONDED' ? 'bg-success' : 'bg-warning text-dark'}">${e.status}</span>
+                        </td>
+                        <td class="small text-muted">${e.ownerReply ? e.ownerReply : '<em>No reply yet</em>'}</td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-outline-primary" onclick="openReplyModal(${e.id}, '${e.name.replace(/'/g, "\\'")}', '${e.message.replace(/'/g, "\\'")}')">
+                                <i class="bi bi-reply me-1"></i> Reply
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger py-3">Failed to load enquiries.</td></tr>`;
+            }
+        }
+
+        async function loadOwnerVisits() {
+            const tbody = document.getElementById('ownerVisitsTableBody');
+            try {
+                const list = await PropTrustAPI.getOwnerVisits();
+                if (list.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">No scheduled visits yet.</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = list.map(v => `
+                    <tr>
+                        <td><strong>${v.propertyTitle}</strong></td>
+                        <td>
+                            <div class="fw-semibold">${v.userName}</div>
+                            <small class="text-muted">${v.userEmail} | ${v.userPhone || ''}</small>
+                        </td>
+                        <td>
+                            <div class="fw-bold">${PropTrustAPI.formatDate(v.visitDate)}</div>
+                            <small class="text-muted">${v.visitTime}</small>
+                        </td>
+                        <td><span class="badge bg-light text-dark border">${v.visitType}</span></td>
+                        <td>
+                            <span class="badge ${v.status === 'COMPLETED' ? 'bg-success' : (v.status === 'CANCELLED' ? 'bg-danger' : 'bg-primary')}">
+                                ${v.status}
+                            </span>
+                        </td>
+                        <td class="small text-muted">${v.notes || '-'}</td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-outline-success" onclick="updateVisitStatus(${v.id}, 'COMPLETED')">Complete</button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="updateVisitStatus(${v.id}, 'CANCELLED')">Cancel</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger py-3">Failed to load visits.</td></tr>`;
+            }
+        }
+
+        async function reactivateListing(id) {
+            try {
+                await PropTrustAPI.reactivateListing(id);
+                PropTrustAPI.showToast('Listing reactivated for another 30 days!', 'success');
+                loadOwnerDashboardData();
+            } catch (err) {
+                PropTrustAPI.showToast(`Failed to reactivate: ${err.message}`, 'danger');
+            }
+        }
+
+        async function toggleSoldRented(id, currentStatus) {
+            const newStatus = currentStatus === 'AVAILABLE' ? 'RESERVED' : 'AVAILABLE';
+            try {
+                await PropTrustAPI.updateAvailability(id, newStatus);
+                PropTrustAPI.showToast(`Property status updated to ${newStatus}`, 'info');
+                loadOwnerDashboardData();
+            } catch (err) {
+                PropTrustAPI.showToast(`Failed to update status: ${err.message}`, 'danger');
+            }
+        }
+
+        async function deleteListing(id) {
+            if (!confirm('Are you sure you want to permanently delete this listing?')) return;
+            try {
+                await PropTrustAPI.deleteProperty(id);
+                PropTrustAPI.showToast('Property deleted successfully', 'info');
+                loadOwnerDashboardData();
+            } catch (err) {
+                PropTrustAPI.showToast(`Delete failed: ${err.message}`, 'danger');
+            }
+        }
+
+        function openDocsModal(id) {
+            document.getElementById('docPropertyId').value = id;
+            const modal = new bootstrap.Modal(document.getElementById('uploadDocsModal'));
+            modal.show();
+        }
+
+        async function handleUploadDocs(e) {
+            e.preventDefault();
+            const id = document.getElementById('docPropertyId').value;
+            const rera = document.getElementById('docRera').value.trim();
+            const ownership = document.getElementById('docOwnership').files[0];
+            const identity = document.getElementById('docIdentity').files[0];
+            const tax = document.getElementById('docTax').files[0];
+
+            const btn = document.getElementById('btnSubmitDocs');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Uploading...';
+
+            try {
+                await PropTrustAPI.uploadVerificationDocs(id, rera, ownership, identity, tax);
+                PropTrustAPI.showToast('Documents uploaded successfully. Admin review initiated.', 'success');
+                bootstrap.Modal.getInstance(document.getElementById('uploadDocsModal')).hide();
+                document.getElementById('docsForm').reset();
+                loadOwnerDashboardData();
+            } catch (err) {
+                PropTrustAPI.showToast(`Upload failed: ${err.message}`, 'danger');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-cloud-arrow-up me-1"></i> Submit Documents for Review';
+            }
+        }
+
+        function openReplyModal(id, visitorName, message) {
+            document.getElementById('replyEnquiryId').value = id;
+            document.getElementById('replyVisitorName').textContent = visitorName;
+            document.getElementById('replyVisitorMessage').textContent = message;
+            const modal = new bootstrap.Modal(document.getElementById('replyEnquiryModal'));
+            modal.show();
+        }
+
+        async function handleSendReply(e) {
+            e.preventDefault();
+            const id = document.getElementById('replyEnquiryId').value;
+            const reply = document.getElementById('replyText').value.trim();
+
+            try {
+                await PropTrustAPI.respondToEnquiry(id, reply, 'RESPONDED');
+                PropTrustAPI.showToast('Reply dispatched to visitor successfully!', 'success');
+                bootstrap.Modal.getInstance(document.getElementById('replyEnquiryModal')).hide();
+                document.getElementById('replyText').value = '';
+                loadOwnerEnquiries();
+            } catch (err) {
+                PropTrustAPI.showToast(`Reply failed: ${err.message}`, 'danger');
+            }
+        }
+
+        async function updateVisitStatus(id, status) {
+            try {
+                await PropTrustAPI.updateVisitStatus(id, status, `Updated by owner to ${status}`);
+                PropTrustAPI.showToast(`Visit marked as ${status}`, 'success');
+                loadOwnerVisits();
+            } catch (err) {
+                PropTrustAPI.showToast(`Failed to update visit: ${err.message}`, 'danger');
+            }
+        }
+
+        async function loadAmenitiesCheckboxes() {
+            const container = document.getElementById('amenitiesCheckboxes');
+            try {
+                const amenities = await PropTrustAPI.getAllAmenities();
+                container.innerHTML = amenities.map(a => `
+                    <div class="col-sm-6 col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input amenity-checkbox" type="checkbox" value="${a.id}" id="am_${a.id}">
+                            <label class="form-check-label small" for="am_${a.id}">
+                                <i class="bi ${a.iconClass || 'bi-check'} me-1 text-primary"></i> ${a.name}
+                            </label>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                container.innerHTML = '<div class="col-12 text-muted small">Could not load amenities list.</div>';
+            }
+        }
+
+        async function handleCreateProperty(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSubmitProperty');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Publishing Listing...';
+
+            const selectedAmenityIds = Array.from(document.querySelectorAll('.amenity-checkbox:checked')).map(cb => Number(cb.value));
+
+            const propertyData = {
+                title: document.getElementById('propTitle').value.trim(),
+                description: document.getElementById('propDescription').value.trim(),
+                category: document.getElementById('propCategory').value,
+                propertyType: document.getElementById('propType').value,
+                price: Number(document.getElementById('propPrice').value),
+                depositAmount: Number(document.getElementById('propDeposit').value) || 0,
+                maintenanceCharges: Number(document.getElementById('propMaintenance').value) || 0,
+                address: document.getElementById('propAddress').value.trim(),
+                societyName: document.getElementById('propSociety').value.trim(),
+                city: document.getElementById('propCity').value,
+                state: document.getElementById('propState').value,
+                pincode: document.getElementById('propPincode').value.trim(),
+                landmark: document.getElementById('propLandmark').value.trim(),
+                bhk: Number(document.getElementById('propBhk').value),
+                bathrooms: Number(document.getElementById('propBathrooms').value),
+                balcony: Number(document.getElementById('propBalcony').value),
+                carpetAreaSqft: Number(document.getElementById('propCarpetArea').value) || 0,
+                furnishingStatus: document.getElementById('propFurnishing').value,
+                parkingAvailable: document.getElementById('propParking').value,
+                propertyStatus: document.getElementById('propStatus').value,
+                reraId: document.getElementById('propRera').value.trim(),
+                amenityIds: selectedAmenityIds
+            };
+
+            const formData = new FormData();
+            formData.append('property', new Blob([JSON.stringify(propertyData)], { type: 'application/json' }));
+
+            const imageFiles = document.getElementById('propImages').files;
+            for (let i = 0; i < imageFiles.length; i++) {
+                formData.append('images', imageFiles[i]);
+            }
+
+            try {
+                const res = await PropTrustAPI.createProperty(formData);
+                PropTrustAPI.showToast('Listing created and published successfully!', 'success');
+                bootstrap.Modal.getInstance(document.getElementById('addPropertyModal')).hide();
+                document.getElementById('addPropertyForm').reset();
+                loadOwnerDashboardData();
+            } catch (err) {
+                PropTrustAPI.showToast(`Listing creation failed: ${err.message}`, 'danger');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-cloud-upload me-1"></i> Submit Property Listing';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadOwnerDashboardData();
+            loadAmenitiesCheckboxes();
+        });
+    </script>
+</body>
+</html>

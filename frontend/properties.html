@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Properties – Search & Filter | PropTrust</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Leaflet CSS for Map View -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Unified Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-pt">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-pt" href="index.html">
+                <i class="bi bi-shield-check brand-shield"></i>
+                <span>Prop<span class="text-primary">Trust</span></span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navContent">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link nav-link-pt" href="index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-pt active" href="properties.html">Explore Properties</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-pt" href="compare.html">Compare</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-pt" href="calculator.html">Cost Calculator</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-pt" href="about.html">About Us</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-pt" href="contact.html">Contact</a></li>
+                </ul>
+                <div id="navbarAuthSection" class="d-flex align-items-center"></div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="py-4">
+        <div class="container">
+            <!-- Header Bar -->
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 pb-2 border-bottom">
+                <div>
+                    <h2 class="fw-bold text-dark m-0">Properties in India</h2>
+                    <span id="resultsCountText" class="text-muted small">Loading matching listings...</span>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <!-- View Mode Toggle -->
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-secondary btn-sm active" id="btnViewGrid" onclick="setViewMode('grid')">
+                            <i class="bi bi-grid-fill"></i> Grid
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="btnViewMap" onclick="setViewMode('map')">
+                            <i class="bi bi-map-fill"></i> Map View
+                        </button>
+                    </div>
+
+                    <!-- Sort Dropdown -->
+                    <select id="filterSortBy" class="form-select form-select-sm" style="width: 170px;" onchange="applyFilters(0)">
+                        <option value="newest">Sort: Newest First</option>
+                        <option value="price_asc">Price: Low to High</option>
+                        <option value="price_desc">Price: High to Low</option>
+                        <option value="area_desc">Area: High to Low</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Advanced Filter Sidebar -->
+                <div class="col-lg-3">
+                    <div class="filter-card">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold m-0"><i class="bi bi-sliders me-1 text-primary"></i> Filters</h5>
+                            <button class="btn btn-sm btn-link text-muted p-0" onclick="resetFilters()">Reset All</button>
+                        </div>
+
+                        <!-- Category (Sale, Rent, PG) -->
+                        <div class="mb-3">
+                            <label class="filter-section-title">Category</label>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="filterCategory" id="catAll" value="" checked onchange="applyFilters(0)">
+                                <label class="btn btn-outline-primary btn-sm" for="catAll">All</label>
+
+                                <input type="radio" class="btn-check" name="filterCategory" id="catSale" value="SALE" onchange="applyFilters(0)">
+                                <label class="btn btn-outline-primary btn-sm" for="catSale">Sale</label>
+
+                                <input type="radio" class="btn-check" name="filterCategory" id="catRent" value="RENT" onchange="applyFilters(0)">
+                                <label class="btn btn-outline-primary btn-sm" for="catRent">Rent</label>
+
+                                <input type="radio" class="btn-check" name="filterCategory" id="catPg" value="PG" onchange="applyFilters(0)">
+                                <label class="btn btn-outline-primary btn-sm" for="catPg">PG</label>
+                            </div>
+                        </div>
+
+                        <!-- Search Query / Location -->
+                        <div class="mb-3">
+                            <label class="filter-section-title">Location / Keyword</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                                <input type="text" id="filterQuery" class="form-control" placeholder="Search society, locality..." onkeyup="debounceSearch()">
+                            </div>
+                        </div>
+
+                        <!-- City -->
+                        <div class="mb-3">
+                            <label class="filter-section-title">City</label>
+                            <select id="filterCity" class="form-select form-select-sm" onchange="applyFilters(0)">
+                                <option value="">All Metros</option>
+                                <option value="Pune">Pune</option>
+                                <option value="Mumbai">Mumbai</option>
+                                <option value="Bangalore">Bangalore</option>
+                                <option value="Hyderabad">Hyderabad</option>
+                                <option value="Delhi">Delhi NCR</option>
+                            </select>
+                        </div>
+
+                        <!-- Property Type -->
+                        <div class="mb-3">
+                            <label class="filter-section-title">Property Type</label>
+                            <select id="filterPropertyType" class="form-select form-select-sm" onchange="applyFilters(0)">
+                                <option value="">Any Type</option>
+                                <option value="APARTMENT">Apartment</option>
+                                <option value="VILLA">Villa</option>
+                                <option value="INDEPENDENT_HOUSE">Independent House</option>
+                                <option value="PG_ROOM">PG / Co-Living</option>
+                                <option value="COMMERCIAL">Commercial</option>
+                            </select>
+                        </div>
+
+                        <!-- BHK Selector -->
+                        <div class="mb-3">
+                            <label class="filter-section-title">BHK Configuration</label>
+                            <div class="d-flex gap-1 flex-wrap">
+                                <button type="button" class="btn btn-sm btn-outline-secondary bhk-btn active" data-bhk="" onclick="setBhkFilter('', this)">All</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary bhk-btn" data-bhk="1" onclick="setBhkFilter('1', this)">1 BHK</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary bhk-btn" data-bhk="2" onclick="setBhkFilter('2', this)">2 BHK</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary bhk-btn" data-bhk="3" onclick="setBhkFilter('3', this)">3 BHK</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary bhk-btn" data-bhk="4" onclick="setBhkFilter('4', this)">4+ BHK</button>
+                            </div>
+                        </div>
+
+                        <!-- Budget Range -->
+                        <div class="mb-3">
+                            <label class="filter-section-title">Budget (₹)</label>
+                            <div class="d-flex gap-2 mb-2">
+                                <input type="number" id="filterMinPrice" class="form-control form-control-sm" placeholder="Min Price" onchange="applyFilters(0)">
+                                <input type="number" id="filterMaxPrice" class="form-control form-control-sm" placeholder="Max Price" onchange="applyFilters(0)">
+                            </div>
+                            <div class="d-flex justify-content-between text-muted" style="font-size: 0.75rem;">
+                                <span>₹10K / ₹10L</span>
+                                <span>₹10Cr+</span>
+                            </div>
+                        </div>
+
+                        <!-- Furnishing Status -->
+                        <div class="mb-3">
+                            <label class="filter-section-title">Furnishing</label>
+                            <select id="filterFurnishing" class="form-select form-select-sm" onchange="applyFilters(0)">
+                                <option value="">Any Furnishing</option>
+                                <option value="UNFURNISHED">Unfurnished</option>
+                                <option value="SEMI_FURNISHED">Semi-Furnished</option>
+                                <option value="FULLY_FURNISHED">Fully-Furnished</option>
+                            </select>
+                        </div>
+
+                        <!-- Parking -->
+                        <div class="mb-3">
+                            <label class="filter-section-title">Parking</label>
+                            <select id="filterParking" class="form-select form-select-sm" onchange="applyFilters(0)">
+                                <option value="">Any Parking</option>
+                                <option value="TWO_WHEELER">Two Wheeler</option>
+                                <option value="FOUR_WHEELER">Four Wheeler</option>
+                                <option value="BOTH">Both (Car + Bike)</option>
+                            </select>
+                        </div>
+
+                        <!-- Verified Toggle -->
+                        <div class="form-check form-switch mb-3 p-0 d-flex justify-content-between align-items-center">
+                            <label class="form-check-label fw-bold small text-dark" for="filterVerifiedOnly">
+                                <i class="bi bi-patch-check-fill text-success me-1"></i> Verified Only
+                            </label>
+                            <input class="form-check-input m-0" type="checkbox" id="filterVerifiedOnly" onchange="applyFilters(0)">
+                        </div>
+
+                        <!-- Apply Button -->
+                        <button class="btn btn-pt-primary btn-sm w-100" onclick="applyFilters(0)">
+                            <i class="bi bi-funnel me-1"></i> Apply Filters
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main Content / Results Area -->
+                <div class="col-lg-9">
+                    <!-- Map View Container (Hidden by default) -->
+                    <div id="mapViewContainer" class="d-none mb-4">
+                        <div class="card p-2 border-0 shadow-sm rounded-4">
+                            <div id="leafletBrowseMap"></div>
+                            <div class="p-2 text-muted small text-center">
+                                <i class="bi bi-info-circle me-1"></i> Showing property pins with coordinates. Click markers to view pricing & details.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Properties Grid -->
+                    <div id="propertiesGrid" class="row g-4">
+                        <div class="col-12 text-center py-5">
+                            <div class="spinner-border text-primary" role="status"></div>
+                            <p class="text-muted mt-2">Loading properties...</p>
+                        </div>
+                    </div>
+
+                    <!-- Pagination -->
+                    <nav class="mt-5" id="paginationNav">
+                        <ul class="pagination justify-content-center" id="paginationContainer"></ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-pt">
+        <div class="container text-center small text-muted">
+            PropTrust – Smart Real Estate Marketplace &copy; 2026. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- Bootstrap Bundle JS & Leaflet JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/compare.js"></script>
+
+    <script>
+        let currentBhk = '';
+        let currentPage = 0;
+        let totalPages = 1;
+        let searchTimeout = null;
+        let viewMode = 'grid';
+        let browseMap = null;
+        let mapMarkers = [];
+
+        function setBhkFilter(bhk, btn) {
+            currentBhk = bhk;
+            document.querySelectorAll('.bhk-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            applyFilters(0);
+        }
+
+        function debounceSearch() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                applyFilters(0);
+            }, 400);
+        }
+
+        function resetFilters() {
+            document.getElementById('filterQuery').value = '';
+            document.getElementById('filterCity').value = '';
+            document.getElementById('filterPropertyType').value = '';
+            document.getElementById('filterMinPrice').value = '';
+            document.getElementById('filterMaxPrice').value = '';
+            document.getElementById('filterFurnishing').value = '';
+            document.getElementById('filterParking').value = '';
+            document.getElementById('filterVerifiedOnly').checked = false;
+            document.getElementById('catAll').checked = true;
+            document.querySelectorAll('.bhk-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector('.bhk-btn[data-bhk=""]').classList.add('active');
+            currentBhk = '';
+            applyFilters(0);
+        }
+
+        function setViewMode(mode) {
+            viewMode = mode;
+            const mapContainer = document.getElementById('mapViewContainer');
+            const gridContainer = document.getElementById('propertiesGrid');
+            const btnGrid = document.getElementById('btnViewGrid');
+            const btnMap = document.getElementById('btnViewMap');
+
+            if (mode === 'map') {
+                btnMap.classList.add('active');
+                btnGrid.classList.remove('active');
+                mapContainer.classList.remove('d-none');
+                initOrUpdateMap();
+            } else {
+                btnGrid.classList.add('active');
+                btnMap.classList.remove('active');
+                mapContainer.classList.add('d-none');
+            }
+        }
+
+        async function applyFilters(page = 0) {
+            currentPage = page;
+            const container = document.getElementById('propertiesGrid');
+            container.innerHTML = `
+                <div class="col-12 text-center py-5">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="text-muted mt-2">Filtering properties...</p>
+                </div>
+            `;
+
+            const categoryRadio = document.querySelector('input[name="filterCategory"]:checked');
+            const category = categoryRadio ? categoryRadio.value : '';
+
+            const params = {
+                query: document.getElementById('filterQuery').value.trim(),
+                city: document.getElementById('filterCity').value,
+                category: category,
+                propertyType: document.getElementById('filterPropertyType').value,
+                bhk: currentBhk,
+                minPrice: document.getElementById('filterMinPrice').value,
+                maxPrice: document.getElementById('filterMaxPrice').value,
+                furnishingStatus: document.getElementById('filterFurnishing').value,
+                parkingAvailable: document.getElementById('filterParking').value,
+                verifiedOnly: document.getElementById('filterVerifiedOnly').checked || undefined,
+                sortBy: document.getElementById('filterSortBy').value,
+                page: page,
+                size: 9
+            };
+
+            try {
+                const res = await PropTrustAPI.searchProperties(params);
+                totalPages = res.totalPages;
+                document.getElementById('resultsCountText').textContent = `Showing ${res.numberOfElements} of ${res.totalElements} verified listings`;
+
+                if (res.content.length === 0) {
+                    container.innerHTML = `
+                        <div class="col-12 text-center py-5">
+                            <i class="bi bi-search text-muted fs-1 mb-3 d-block"></i>
+                            <h5 class="fw-bold text-dark">No matching properties found</h5>
+                            <p class="text-muted">Try adjusting your filters or search in another city.</p>
+                            <button class="btn btn-pt-outline btn-sm" onclick="resetFilters()">Clear Filters</button>
+                        </div>
+                    `;
+                    document.getElementById('paginationContainer').innerHTML = '';
+                    return;
+                }
+
+                container.innerHTML = res.content.map(p => renderPropertyCard(p)).join('');
+                PropTrustCompare.updateButtons();
+                renderPagination(res.number, res.totalPages);
+
+                if (viewMode === 'map') {
+                    updateMapMarkers(res.content);
+                }
+            } catch (err) {
+                container.innerHTML = `<div class="col-12 text-center text-danger py-5">Failed to fetch properties: ${err.message}</div>`;
+            }
+        }
+
+        function renderPropertyCard(p) {
+            const priceFormatted = PropTrustAPI.formatPrice(p.price, p.category);
+            const img = p.primaryImageUrl || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=600&q=80';
+            const verifiedBadge = p.verified ? 
+                `<span class="badge-verified"><i class="bi bi-patch-check-fill"></i> Verified</span>` : 
+                `<span class="badge-pending"><i class="bi bi-hourglass-split"></i> Under Review</span>`;
+
+            return `
+                <div class="col-md-6 col-lg-4">
+                    <div class="property-card">
+                        <div class="card-img-wrapper">
+                            <img src="${img}" alt="${p.title}" loading="lazy">
+                            <span class="card-tag-category">${p.category}</span>
+                            <div class="card-tag-verified">${verifiedBadge}</div>
+                        </div>
+                        <div class="card-body-pt">
+                            <div class="card-price">${priceFormatted}</div>
+                            <h3 class="card-title-pt"><a href="property-details.html?id=${p.id}" class="text-decoration-none text-dark">${p.title}</a></h3>
+                            <div class="card-location"><i class="bi bi-geo-alt-fill text-danger"></i> ${p.address}, ${p.city}</div>
+                            
+                            <div class="card-features-row">
+                                <div class="card-feature-item" title="Bedrooms">
+                                    <i class="bi bi-door-closed text-primary"></i> <strong>${p.bhk || 1}</strong> BHK
+                                </div>
+                                <div class="card-feature-item" title="Bathrooms">
+                                    <i class="bi bi-droplet text-primary"></i> <strong>${p.bathrooms || 1}</strong> Baths
+                                </div>
+                                <div class="card-feature-item" title="Carpet Area">
+                                    <i class="bi bi-arrows-angle-expand text-primary"></i> <strong>${p.carpetAreaSqft || '-'}</strong> sqft
+                                </div>
+                            </div>
+
+                            <div class="card-footer-pt">
+                                <button class="btn btn-sm btn-outline-secondary" data-compare-id="${p.id}" onclick='PropTrustCompare.toggleProperty(${JSON.stringify(p)})'>
+                                    <i class="bi bi-arrow-left-right me-1"></i>Compare
+                                </button>
+                                <a href="property-details.html?id=${p.id}" class="btn btn-sm btn-pt-primary">
+                                    Details <i class="bi bi-arrow-right ms-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPagination(current, total) {
+            const container = document.getElementById('paginationContainer');
+            if (total <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+
+            let html = `
+                <li class="page-item ${current === 0 ? 'disabled' : ''}">
+                    <button class="page-link" onclick="applyFilters(${current - 1})">Previous</button>
+                </li>
+            `;
+
+            for (let i = 0; i < total; i++) {
+                html += `
+                    <li class="page-item ${i === current ? 'active' : ''}">
+                        <button class="page-link" onclick="applyFilters(${i})">${i + 1}</button>
+                    </li>
+                `;
+            }
+
+            html += `
+                <li class="page-item ${current === total - 1 ? 'disabled' : ''}">
+                    <button class="page-link" onclick="applyFilters(${current + 1})">Next</button>
+                </li>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function initOrUpdateMap() {
+            if (!browseMap) {
+                browseMap = L.map('leafletBrowseMap').setView([19.0760, 74.8777], 6);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; OpenStreetMap'
+                }).addTo(browseMap);
+            }
+            setTimeout(() => browseMap.invalidateSize(), 200);
+        }
+
+        function updateMapMarkers(properties) {
+            if (!browseMap) initOrUpdateMap();
+            mapMarkers.forEach(m => browseMap.removeLayer(m));
+            mapMarkers = [];
+
+            const validCoords = properties.filter(p => p.latitude && p.longitude);
+            if (validCoords.length === 0) return;
+
+            const group = [];
+            validCoords.forEach(p => {
+                const marker = L.marker([p.latitude, p.longitude]).addTo(browseMap);
+                marker.bindPopup(`
+                    <div style="font-size: 13px; max-width: 200px;">
+                        <strong>${p.title}</strong><br>
+                        <span class="text-primary fw-bold">${PropTrustAPI.formatPrice(p.price, p.category)}</span><br>
+                        <a href="property-details.html?id=${p.id}" class="btn btn-primary btn-sm text-white mt-1 py-0 px-2" style="font-size: 11px;">View Listing</a>
+                    </div>
+                `);
+                mapMarkers.push(marker);
+                group.push([p.latitude, p.longitude]);
+            });
+
+            if (group.length > 0) {
+                browseMap.fitBounds(group, { padding: [30, 30] });
+            }
+        }
+
+        // Initialize from URL params if present
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('query')) document.getElementById('filterQuery').value = urlParams.get('query');
+            if (urlParams.has('city')) document.getElementById('filterCity').value = urlParams.get('city');
+            if (urlParams.has('category')) {
+                const cat = urlParams.get('category');
+                const radio = document.querySelector(`input[name="filterCategory"][value="${cat}"]`);
+                if (radio) radio.checked = true;
+            }
+            if (urlParams.has('propertyType')) document.getElementById('filterPropertyType').value = urlParams.get('propertyType');
+            if (urlParams.has('bhk')) {
+                const bVal = urlParams.get('bhk');
+                currentBhk = bVal;
+                document.querySelectorAll('.bhk-btn').forEach(b => {
+                    if (b.getAttribute('data-bhk') === bVal) b.classList.add('active');
+                    else b.classList.remove('active');
+                });
+            }
+            if (urlParams.has('verifiedOnly')) document.getElementById('filterVerifiedOnly').checked = true;
+            if (urlParams.has('sortBy')) document.getElementById('filterSortBy').value = urlParams.get('sortBy');
+
+            applyFilters(0);
+        });
+    </script>
+</body>
+</html>

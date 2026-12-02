@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Total Property Cost & Home Loan EMI Calculator | PropTrust</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="css/style.css" rel="stylesheet">
+    <style>
+        .calc-result-card {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #ffffff;
+            border-radius: var(--pt-radius);
+            padding: 1.75rem;
+        }
+        .preset-badge {
+            cursor: pointer;
+            transition: var(--pt-transition);
+        }
+        .preset-badge:hover {
+            transform: translateY(-2px);
+            background-color: var(--pt-accent) !important;
+            color: #ffffff !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Unified Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-pt">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-pt" href="index.html">
+                <i class="bi bi-shield-check brand-shield"></i>
+                <span>Prop<span class="text-primary">Trust</span></span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navContent">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link nav-link-pt" href="index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-pt" href="properties.html">Explore Properties</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-pt" href="compare.html">Compare</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-pt active" href="calculator.html">Cost Calculator</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-pt" href="about.html">About Us</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-pt" href="contact.html">Contact</a></li>
+                </ul>
+                <div id="navbarAuthSection" class="d-flex align-items-center"></div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold mb-2">
+                    <i class="bi bi-calculator me-1"></i> Transparent Financial Planning
+                </span>
+                <h1 class="fw-bold text-dark">Total Property Cost & Home Loan Calculator</h1>
+                <p class="text-muted mx-auto" style="max-width: 650px;">
+                    Calculate true property purchase costs beyond the agreement price — including state-regulated stamp duty, registration fees, maintenance deposits, and home loan amortization.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Inputs Column -->
+                <div class="col-lg-6">
+                    <div class="card p-4 border-0 shadow-sm rounded-4">
+                        <h5 class="fw-bold text-dark mb-3"><i class="bi bi-sliders me-1 text-primary"></i> Purchase Parameters</h5>
+
+                        <!-- Property Price -->
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Property Agreement Value (₹)</label>
+                            <input type="number" id="calcPrice" class="form-control form-control-lg fw-bold text-primary" value="8500000" step="50000" oninput="runCalculation()">
+                            <!-- Presets -->
+                            <div class="d-flex gap-2 mt-2 flex-wrap">
+                                <span class="badge bg-light text-dark border preset-badge" onclick="setPresetPrice(4500000)">₹45 Lakhs</span>
+                                <span class="badge bg-light text-dark border preset-badge" onclick="setPresetPrice(7500000)">₹75 Lakhs</span>
+                                <span class="badge bg-light text-dark border preset-badge" onclick="setPresetPrice(12500000)">₹1.25 Crore</span>
+                                <span class="badge bg-light text-dark border preset-badge" onclick="setPresetPrice(25000000)">₹2.50 Crore</span>
+                            </div>
+                        </div>
+
+                        <!-- State Selection -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">State / Jurisdiction</label>
+                                <select id="calcState" class="form-select" onchange="runCalculation()">
+                                    <option value="Maharashtra" selected>Maharashtra</option>
+                                    <option value="Karnataka">Karnataka</option>
+                                    <option value="Delhi">Delhi NCR</option>
+                                    <option value="Tamil Nadu">Tamil Nadu</option>
+                                    <option value="Telangana">Telangana</option>
+                                    <option value="Uttar Pradesh">Uttar Pradesh</option>
+                                    <option value="Gujarat">Gujarat</option>
+                                    <option value="Rajasthan">Rajasthan</option>
+                                    <option value="Haryana">Haryana</option>
+                                    <option value="West Bengal">West Bengal</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Primary Buyer Category</label>
+                                <select id="calcBuyerType" class="form-select" onchange="runCalculation()">
+                                    <option value="MALE" selected>Male Buyer</option>
+                                    <option value="FEMALE">Female Buyer (Discounted)</option>
+                                    <option value="JOINT">Joint Ownership (Male + Female)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Additional Expenses -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Furnishing Cost (₹)</label>
+                                <input type="number" id="calcFurnishing" class="form-control" value="300000" step="25000" oninput="runCalculation()">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Maintenance Adv (₹)</label>
+                                <input type="number" id="calcMaintenance" class="form-control" value="60000" step="5000" oninput="runCalculation()">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Legal / Notary (₹)</label>
+                                <input type="number" id="calcLegal" class="form-control" value="25000" step="5000" oninput="runCalculation()">
+                            </div>
+                        </div>
+
+                        <hr class="my-3">
+
+                        <!-- Home Loan Parameters -->
+                        <h6 class="fw-bold text-dark mb-3"><i class="bi bi-bank me-1 text-primary"></i> Home Loan Financing</h6>
+
+                        <!-- Loan % Slider -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label small fw-bold m-0">Loan Percentage (% of Agreement Value)</label>
+                                <span class="fw-bold text-primary" id="lblLoanPct">80%</span>
+                            </div>
+                            <input type="range" class="form-range" id="calcLoanPct" min="0" max="90" step="5" value="80" oninput="updateLoanSliders(); runCalculation();">
+                        </div>
+
+                        <!-- Interest Rate Slider -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label small fw-bold m-0">Annual Interest Rate (%)</label>
+                                <span class="fw-bold text-primary" id="lblInterestRate">8.5%</span>
+                            </div>
+                            <input type="range" class="form-range" id="calcInterestRate" min="6.5" max="13.5" step="0.1" value="8.5" oninput="updateLoanSliders(); runCalculation();">
+                        </div>
+
+                        <!-- Tenure Slider -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label small fw-bold m-0">Loan Tenure</label>
+                                <span class="fw-bold text-primary" id="lblTenure">20 Years</span>
+                            </div>
+                            <input type="range" class="form-range" id="calcTenure" min="5" max="30" step="1" value="20" oninput="updateLoanSliders(); runCalculation();">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results & Chart Column -->
+                <div class="col-lg-6">
+                    <!-- Grand Total Card -->
+                    <div class="calc-result-card mb-4 shadow">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-uppercase small tracking-wide opacity-75">Estimated Total Outflow</span>
+                            <span class="badge bg-success" id="resStateBadge">Maharashtra</span>
+                        </div>
+                        <h2 class="display-6 fw-bold text-white mb-3" id="resTotalCost">₹0</h2>
+                        
+                        <div class="row g-2 pt-2 border-top border-white border-opacity-25 text-white">
+                            <div class="col-6">
+                                <span class="small opacity-75 d-block">Monthly EMI</span>
+                                <h4 class="fw-bold text-warning mb-0" id="resMonthlyEmi">₹0</h4>
+                            </div>
+                            <div class="col-6 text-end">
+                                <span class="small opacity-75 d-block">Down Payment Required</span>
+                                <h4 class="fw-bold text-info mb-0" id="resDownPayment">₹0</h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Breakdown Table Card -->
+                    <div class="card p-4 border-0 shadow-sm rounded-4 mb-4">
+                        <h5 class="fw-bold text-dark mb-3">Cost Breakdown Details</h5>
+                        <ul class="list-group list-group-flush mb-3">
+                            <li class="list-group-item d-flex justify-content-between px-0 py-2">
+                                <span class="text-secondary">Property Agreement Price</span>
+                                <strong id="resAgreementPrice">₹0</strong>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between px-0 py-2">
+                                <span class="text-secondary">
+                                    Stamp Duty Charges (<span id="resStampDutyRate">0%</span>)
+                                </span>
+                                <strong id="resStampDuty">₹0</strong>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between px-0 py-2">
+                                <span class="text-secondary">
+                                    Registration Fee (<span id="resRegRate">0%</span>)
+                                </span>
+                                <strong id="resRegistration">₹0</strong>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between px-0 py-2">
+                                <span class="text-secondary">Brokerage / Platform Fee (1%)</span>
+                                <strong id="resBrokerage">₹0</strong>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between px-0 py-2">
+                                <span class="text-secondary">Furnishing & Interior Setup</span>
+                                <strong id="resFurnishing">₹0</strong>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between px-0 py-2">
+                                <span class="text-secondary">Maintenance & Society Deposit</span>
+                                <strong id="resMaintenance">₹0</strong>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between px-0 py-2">
+                                <span class="text-secondary">Advocate & Documentation Legal</span>
+                                <strong id="resLegal">₹0</strong>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between px-0 py-2 bg-light fw-bold">
+                                <span class="text-dark">Total Additional Expenses</span>
+                                <span class="text-danger" id="resTotalAdditional">₹0</span>
+                            </li>
+                        </ul>
+
+                        <!-- Chart.js Donut -->
+                        <div class="mt-2 text-center" style="max-height: 250px;">
+                            <canvas id="costDonutChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Loan Repayment Summary -->
+                    <div class="card p-4 border-0 shadow-sm rounded-4">
+                        <h6 class="fw-bold text-dark mb-3"><i class="bi bi-clock-history me-1 text-primary"></i> Loan Tenure Repayment Summary</h6>
+                        <div class="row g-3 text-center">
+                            <div class="col-4">
+                                <span class="small text-muted d-block">Principal Loan</span>
+                                <strong id="resLoanAmount">₹0</strong>
+                            </div>
+                            <div class="col-4">
+                                <span class="small text-muted d-block">Total Interest</span>
+                                <strong class="text-danger" id="resTotalInterest">₹0</strong>
+                            </div>
+                            <div class="col-4">
+                                <span class="small text-muted d-block">Total Repaid</span>
+                                <strong class="text-dark" id="resTotalRepayment">₹0</strong>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-light border small text-muted mt-3 mb-0" id="resDisclaimer">
+                            PropTrust Estimate: Calculations are estimates for academic and planning purposes.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-pt">
+        <div class="container text-center small text-muted">
+            PropTrust – Smart Real Estate Marketplace &copy; 2026. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/compare.js"></script>
+
+    <script>
+        let costChart = null;
+
+        function updateLoanSliders() {
+            document.getElementById('lblLoanPct').textContent = `${document.getElementById('calcLoanPct').value}%`;
+            document.getElementById('lblInterestRate').textContent = `${document.getElementById('calcInterestRate').value}%`;
+            document.getElementById('lblTenure').textContent = `${document.getElementById('calcTenure').value} Years`;
+        }
+
+        function setPresetPrice(price) {
+            document.getElementById('calcPrice').value = price;
+            runCalculation();
+        }
+
+        async function runCalculation() {
+            const price = Number(document.getElementById('calcPrice').value) || 0;
+            const state = document.getElementById('calcState').value;
+            const buyerType = document.getElementById('calcBuyerType').value;
+            const furnishing = Number(document.getElementById('calcFurnishing').value) || 0;
+            const maintenance = Number(document.getElementById('calcMaintenance').value) || 0;
+            const legal = Number(document.getElementById('calcLegal').value) || 0;
+            const loanPct = Number(document.getElementById('calcLoanPct').value) || 80;
+            const interest = Number(document.getElementById('calcInterestRate').value) || 8.5;
+            const tenure = Number(document.getElementById('calcTenure').value) || 20;
+
+            if (price <= 0) return;
+
+            try {
+                const res = await PropTrustAPI.calculateCost({
+                    propertyPrice: price,
+                    stateName: state,
+                    buyerType: buyerType,
+                    furnishingCost: furnishing,
+                    maintenanceDeposit: maintenance,
+                    legalAndOtherExpenses: legal,
+                    loanPercentage: loanPct,
+                    annualInterestRate: interest,
+                    loanTenureYears: tenure
+                });
+
+                // Update UI numbers
+                document.getElementById('resStateBadge').textContent = `${res.stateName} (${res.buyerType})`;
+                document.getElementById('resTotalCost').textContent = `₹${res.totalEstimatedPurchaseCost.toLocaleString('en-IN')}`;
+                document.getElementById('resMonthlyEmi').textContent = `₹${res.monthlyEmi.toLocaleString('en-IN')}/mo`;
+                document.getElementById('resDownPayment').textContent = `₹${res.downPaymentAmount.toLocaleString('en-IN')}`;
+
+                document.getElementById('resAgreementPrice').textContent = `₹${res.propertyPrice.toLocaleString('en-IN')}`;
+                document.getElementById('resStampDutyRate').textContent = `${res.stampDutyRatePct}%`;
+                document.getElementById('resStampDuty').textContent = `₹${res.stampDutyAmount.toLocaleString('en-IN')}`;
+                document.getElementById('resRegRate').textContent = `${res.registrationRatePct}%`;
+                document.getElementById('resRegistration').textContent = `₹${res.registrationAmount.toLocaleString('en-IN')}`;
+                document.getElementById('resBrokerage').textContent = `₹${res.brokerageAmount.toLocaleString('en-IN')}`;
+                document.getElementById('resFurnishing').textContent = `₹${res.furnishingCost.toLocaleString('en-IN')}`;
+                document.getElementById('resMaintenance').textContent = `₹${res.maintenanceDeposit.toLocaleString('en-IN')}`;
+                document.getElementById('resLegal').textContent = `₹${res.legalAndOtherExpenses.toLocaleString('en-IN')}`;
+                document.getElementById('resTotalAdditional').textContent = `₹${res.totalAdditionalExpenses.toLocaleString('en-IN')}`;
+
+                document.getElementById('resLoanAmount').textContent = `₹${res.loanAmount.toLocaleString('en-IN')}`;
+                document.getElementById('resTotalInterest').textContent = `₹${res.totalInterestPayable.toLocaleString('en-IN')}`;
+                document.getElementById('resTotalRepayment').textContent = `₹${res.totalLoanRepayment.toLocaleString('en-IN')}`;
+                document.getElementById('resDisclaimer').textContent = res.disclaimer;
+
+                // Update Donut Chart
+                renderChart(res);
+            } catch (err) {
+                console.error('Calculation failed:', err);
+            }
+        }
+
+        function renderChart(res) {
+            const ctx = document.getElementById('costDonutChart');
+            if (!ctx) return;
+
+            const chartData = {
+                labels: ['Property Agreement', 'Stamp Duty', 'Registration', 'Brokerage', 'Furnishing & Misc'],
+                datasets: [{
+                    data: [
+                        res.propertyPrice,
+                        res.stampDutyAmount,
+                        res.registrationAmount,
+                        res.brokerageAmount,
+                        (res.furnishingCost + res.maintenanceDeposit + res.legalAndOtherExpenses)
+                    ],
+                    backgroundColor: [
+                        '#2563eb',
+                        '#f59e0b',
+                        '#10b981',
+                        '#0284c7',
+                        '#64748b'
+                    ]
+                }]
+            };
+
+            if (costChart) {
+                costChart.data = chartData;
+                costChart.update();
+            } else {
+                costChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: chartData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { boxWidth: 12, font: { size: 11 } }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('price')) document.getElementById('calcPrice').value = urlParams.get('price');
+            if (urlParams.has('state')) document.getElementById('calcState').value = urlParams.get('state');
+
+            updateLoanSliders();
+            runCalculation();
+        });
+    </script>
+</body>
+</html>

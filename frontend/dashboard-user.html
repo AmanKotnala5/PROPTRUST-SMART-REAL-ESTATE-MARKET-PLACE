@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard – Wishlist & Visits | PropTrust</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <!-- Unified Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-pt bg-white">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-pt" href="index.html">
+                <i class="bi bi-shield-check brand-shield"></i>
+                <span>Prop<span class="text-primary">Trust</span></span>
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <a href="properties.html" class="btn btn-outline-secondary btn-sm d-none d-md-inline-block">Browse Website</a>
+                <div id="navbarAuthSection"></div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="py-4">
+        <div class="container">
+            <!-- Header Bar -->
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <div>
+                    <h2 class="fw-bold text-dark m-0">Buyer & Tenant Dashboard</h2>
+                    <span class="text-muted small">Track your saved properties, scheduled visits, enquiries and smart recommendations</span>
+                </div>
+                <div>
+                    <a href="properties.html" class="btn btn-pt-primary">
+                        <i class="bi bi-search me-1"></i> Explore More Properties
+                    </a>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-sm-4">
+                    <div class="stat-kpi-card">
+                        <div class="stat-icon-wrapper bg-danger bg-opacity-10 text-danger">
+                            <i class="bi bi-heart-fill"></i>
+                        </div>
+                        <div>
+                            <span class="text-muted small d-block">Saved Favourites</span>
+                            <h3 class="fw-bold m-0" id="kpiFavsCount">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="stat-kpi-card">
+                        <div class="stat-icon-wrapper bg-primary bg-opacity-10 text-primary">
+                            <i class="bi bi-chat-dots-fill"></i>
+                        </div>
+                        <div>
+                            <span class="text-muted small d-block">Enquiries Sent</span>
+                            <h3 class="fw-bold m-0" id="kpiUserEnquiries">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="stat-kpi-card">
+                        <div class="stat-icon-wrapper bg-success bg-opacity-10 text-success">
+                            <i class="bi bi-calendar-check-fill"></i>
+                        </div>
+                        <div>
+                            <span class="text-muted small d-block">Scheduled Visits</span>
+                            <h3 class="fw-bold m-0" id="kpiUserVisits">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs Section -->
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+                <div class="card-header bg-white border-bottom p-0">
+                    <ul class="nav nav-tabs border-0 px-3 pt-2" id="userTabs" role="tablist">
+                        <li class="nav-item">
+                            <button class="nav-link active fw-semibold" id="tab-favs" data-bs-toggle="tab" data-bs-target="#panelFavs" type="button">
+                                <i class="bi bi-heart me-1"></i> Saved Favourites
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link fw-semibold" id="tab-visits" data-bs-toggle="tab" data-bs-target="#panelVisits" type="button" onclick="loadUserVisits()">
+                                <i class="bi bi-calendar-event me-1"></i> My Scheduled Visits
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link fw-semibold" id="tab-enquiries" data-bs-toggle="tab" data-bs-target="#panelEnquiries" type="button" onclick="loadUserEnquiries()">
+                                <i class="bi bi-chat-left-text me-1"></i> My Enquiries
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link fw-semibold" id="tab-recs" data-bs-toggle="tab" data-bs-target="#panelRecs" type="button" onclick="loadSmartRecommendations()">
+                                <i class="bi bi-stars me-1 text-warning"></i> Smart Recommendations
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card-body p-4">
+                    <div class="tab-content" id="userTabContent">
+                        <!-- Favourites Panel -->
+                        <div class="tab-pane fade show active" id="panelFavs" role="tabpanel">
+                            <div id="favouritesGrid" class="row g-4">
+                                <div class="col-12 text-center py-4 text-muted">Loading saved wishlist...</div>
+                            </div>
+                        </div>
+
+                        <!-- Scheduled Visits Panel -->
+                        <div class="tab-pane fade" id="panelVisits" role="tabpanel">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr class="small text-uppercase text-secondary">
+                                            <th>Property</th>
+                                            <th>Location</th>
+                                            <th>Visit Date & Time</th>
+                                            <th>Mode</th>
+                                            <th>Status</th>
+                                            <th>Owner Feedback</th>
+                                            <th class="text-end">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="userVisitsTableBody">
+                                        <tr><td colspan="7" class="text-center py-4 text-muted">Loading scheduled visits...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Enquiries Panel -->
+                        <div class="tab-pane fade" id="panelEnquiries" role="tabpanel">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr class="small text-uppercase text-secondary">
+                                            <th>Property</th>
+                                            <th>Date</th>
+                                            <th>Your Message</th>
+                                            <th>Status</th>
+                                            <th>Owner Response</th>
+                                            <th class="text-end">Listing</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="userEnquiriesTableBody">
+                                        <tr><td colspan="6" class="text-center py-4 text-muted">Loading enquiries...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Smart Recommendations Panel -->
+                        <div class="tab-pane fade" id="panelRecs" role="tabpanel">
+                            <div class="p-3 bg-light rounded-3 mb-4 border">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-stars fs-4 text-warning"></i>
+                                    <div>
+                                        <h6 class="fw-bold text-dark m-0">Transparent Rule-Based Recommendation Engine</h6>
+                                        <p class="text-muted small m-0">Ranked by weighted scoring across budget fit (30%), preferred city (25%), BHK configuration (15%), category (15%), and amenities overlap (15%).</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="recommendationsGrid" class="row g-4">
+                                <div class="col-12 text-center py-4 text-muted">Loading personalized recommendations...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-pt">
+        <div class="container text-center small text-muted">
+            PropTrust – Smart Real Estate Marketplace &copy; 2026. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/compare.js"></script>
+
+    <script>
+        async function loadUserDashboard() {
+            loadUserFavourites();
+            loadUserVisits();
+            loadUserEnquiries();
+        }
+
+        async function loadUserFavourites() {
+            const container = document.getElementById('favouritesGrid');
+            try {
+                const favs = await PropTrustAPI.getUserFavourites();
+                document.getElementById('kpiFavsCount').textContent = favs.length;
+
+                if (favs.length === 0) {
+                    container.innerHTML = `
+                        <div class="col-12 text-center py-5">
+                            <i class="bi bi-heart text-muted fs-1 mb-2 d-block"></i>
+                            <h6 class="fw-bold">Your Wishlist is Empty</h6>
+                            <p class="text-muted small">Browse properties and click "Save to Wishlist" on any listing you love.</p>
+                            <a href="properties.html" class="btn btn-pt-outline btn-sm">Explore Properties</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = favs.map(p => {
+                    const img = p.primaryImageUrl || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=600&q=80';
+                    return `
+                        <div class="col-md-6 col-lg-4">
+                            <div class="property-card">
+                                <div class="card-img-wrapper">
+                                    <img src="${img}" alt="${p.title}">
+                                    <span class="card-tag-category">${p.category}</span>
+                                    <button class="btn btn-danger btn-sm rounded-circle position-absolute top-0 end-0 m-2 p-1" title="Remove from wishlist" onclick="removeFromFavs(${p.id})">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                                <div class="card-body-pt">
+                                    <div class="card-price">${PropTrustAPI.formatPrice(p.price, p.category)}</div>
+                                    <h6 class="card-title-pt"><a href="property-details.html?id=${p.id}" class="text-dark text-decoration-none">${p.title}</a></h6>
+                                    <div class="card-location"><i class="bi bi-geo-alt-fill text-danger"></i> ${p.city}</div>
+                                    <div class="card-footer-pt mt-2">
+                                        <a href="property-details.html?id=${p.id}" class="btn btn-sm btn-pt-primary w-100">View Listing</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (err) {
+                container.innerHTML = `<div class="col-12 text-center text-danger py-4">Failed to load saved properties.</div>`;
+            }
+        }
+
+        async function removeFromFavs(id) {
+            try {
+                await PropTrustAPI.removeFavourite(id);
+                PropTrustAPI.showToast('Removed from wishlist', 'info');
+                loadUserFavourites();
+            } catch (e) {
+                PropTrustAPI.showToast('Failed to remove property', 'danger');
+            }
+        }
+
+        async function loadUserVisits() {
+            const tbody = document.getElementById('userVisitsTableBody');
+            try {
+                const list = await PropTrustAPI.getUserVisits();
+                document.getElementById('kpiUserVisits').textContent = list.length;
+
+                if (list.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">You haven't scheduled any property visits yet.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = list.map(v => `
+                    <tr>
+                        <td><strong>${v.propertyTitle}</strong></td>
+                        <td class="small text-muted">${v.propertyAddress}</td>
+                        <td>
+                            <div class="fw-bold">${PropTrustAPI.formatDate(v.visitDate)}</div>
+                            <small class="text-muted">${v.visitTime}</small>
+                        </td>
+                        <td><span class="badge bg-light text-dark border">${v.visitType}</span></td>
+                        <td>
+                            <span class="badge ${v.status === 'COMPLETED' ? 'bg-success' : (v.status === 'CANCELLED' ? 'bg-danger' : 'bg-primary')}">
+                                ${v.status}
+                            </span>
+                        </td>
+                        <td class="small text-muted">${v.ownerNotes || '-'}</td>
+                        <td class="text-end">
+                            <a href="property-details.html?id=${v.propertyId}" class="btn btn-sm btn-outline-secondary">View Property</a>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger py-3">Failed to load visits.</td></tr>`;
+            }
+        }
+
+        async function loadUserEnquiries() {
+            const tbody = document.getElementById('userEnquiriesTableBody');
+            try {
+                const list = await PropTrustAPI.getUserEnquiries();
+                document.getElementById('kpiUserEnquiries').textContent = list.length;
+
+                if (list.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">No enquiries submitted yet.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = list.map(e => `
+                    <tr>
+                        <td><strong>${e.propertyTitle}</strong></td>
+                        <td class="small text-muted">${PropTrustAPI.formatDate(e.createdAt)}</td>
+                        <td class="small" style="max-width: 250px;">${e.message}</td>
+                        <td>
+                            <span class="badge ${e.status === 'RESPONDED' ? 'bg-success' : 'bg-warning text-dark'}">${e.status}</span>
+                        </td>
+                        <td class="small text-muted">${e.ownerReply ? `<strong class="text-success">${e.ownerReply}</strong>` : '<em>Waiting for owner reply...</em>'}</td>
+                        <td class="text-end">
+                            <a href="property-details.html?id=${e.propertyId}" class="btn btn-sm btn-outline-secondary">Details</a>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger py-3">Failed to load enquiries.</td></tr>`;
+            }
+        }
+
+        async function loadSmartRecommendations() {
+            const container = document.getElementById('recommendationsGrid');
+            try {
+                const recs = await PropTrustAPI.getPersonalizedRecommendations();
+                if (!recs || recs.length === 0) {
+                    container.innerHTML = `
+                        <div class="col-12 text-center py-4 text-muted">
+                            <i class="bi bi-stars fs-1 mb-2 d-block text-warning"></i>
+                            Save some properties to your wishlist so we can tailor smart recommendations to your preferred locality and budget!
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = recs.map(r => {
+                    const p = r.property;
+                    const img = p.primaryImageUrl || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=600&q=80';
+                    return `
+                        <div class="col-md-6 col-lg-4">
+                            <div class="property-card border-primary border-opacity-25">
+                                <div class="card-img-wrapper">
+                                    <img src="${img}" alt="${p.title}">
+                                    <span class="card-tag-category">${p.category}</span>
+                                    <span class="badge bg-warning text-dark position-absolute top-0 end-0 m-2 fw-bold shadow-sm">
+                                        <i class="bi bi-lightning-charge-fill me-1"></i> ${r.matchScore}% Match
+                                    </span>
+                                </div>
+                                <div class="card-body-pt">
+                                    <div class="card-price">${PropTrustAPI.formatPrice(p.price, p.category)}</div>
+                                    <h6 class="card-title-pt"><a href="property-details.html?id=${p.id}" class="text-dark text-decoration-none">${p.title}</a></h6>
+                                    <div class="card-location"><i class="bi bi-geo-alt-fill text-danger"></i> ${p.city}</div>
+                                    
+                                    <div class="p-2 bg-light rounded-2 small text-secondary mb-2" style="font-size: 0.78rem;">
+                                        <strong>Match breakdown:</strong> ${r.matchSummary}
+                                    </div>
+
+                                    <div class="card-footer-pt mt-auto">
+                                        <a href="property-details.html?id=${p.id}" class="btn btn-sm btn-pt-primary w-100">View Match Details</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (err) {
+                container.innerHTML = `<div class="col-12 text-center text-danger py-4">Failed to calculate recommendations: ${err.message}</div>`;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadUserDashboard);
+    </script>
+</body>
+</html>

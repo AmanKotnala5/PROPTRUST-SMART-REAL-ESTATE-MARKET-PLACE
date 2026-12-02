@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compare Properties Side-by-Side | PropTrust</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+    <style>
+        .comparison-table th {
+            background-color: #f1f5f9;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #334155;
+            width: 220px;
+            vertical-align: middle;
+            border-right: 2px solid var(--pt-border);
+        }
+        .comparison-table td {
+            vertical-align: middle;
+            text-align: center;
+            font-size: 0.92rem;
+            min-width: 220px;
+        }
+        .prop-compare-card {
+            padding: 1rem;
+            border-radius: var(--pt-radius);
+            background: #ffffff;
+            border: 1px solid var(--pt-border);
+        }
+        .prop-compare-card img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: var(--pt-radius-sm);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Unified Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-pt">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-pt" href="index.html">
+                <i class="bi bi-shield-check brand-shield"></i>
+                <span>Prop<span class="text-primary">Trust</span></span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navContent">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link nav-link-pt" href="index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-pt" href="properties.html">Explore Properties</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-pt active" href="compare.html">Compare</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-pt" href="calculator.html">Cost Calculator</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-pt" href="about.html">About Us</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-pt" href="contact.html">Contact</a></li>
+                </ul>
+                <div id="navbarAuthSection" class="d-flex align-items-center"></div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="py-5">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <div>
+                    <h2 class="fw-bold text-dark m-0">Side-by-Side Property Comparison</h2>
+                    <p class="text-muted small m-0">Compare pricing, specifications, amenities, and verification metrics across 2 to 4 listings.</p>
+                </div>
+                <div>
+                    <a href="properties.html" class="btn btn-pt-outline btn-sm">
+                        <i class="bi bi-plus-circle me-1"></i> Add More Listings
+                    </a>
+                </div>
+            </div>
+
+            <!-- Comparison Table Container -->
+            <div id="compareViewContainer">
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="text-muted mt-2">Loading comparison data...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-pt">
+        <div class="container text-center small text-muted">
+            PropTrust – Smart Real Estate Marketplace &copy; 2026. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/compare.js"></script>
+
+    <script>
+        async function loadComparison() {
+            const container = document.getElementById('compareViewContainer');
+            const urlParams = new URLSearchParams(window.location.search);
+            let ids = [];
+
+            if (urlParams.has('ids')) {
+                ids = urlParams.get('ids').split(',').map(Number).filter(n => !isNaN(n) && n > 0);
+            } else {
+                const list = PropTrustCompare.getCompareList();
+                ids = list.map(p => p.id);
+            }
+
+            if (ids.length < 2) {
+                // If not enough properties, fetch top 3 default properties so user can explore comparison instantly!
+                try {
+                    const topProps = await PropTrustAPI.getFeaturedProperties();
+                    if (topProps && topProps.length >= 2) {
+                        ids = topProps.slice(0, 3).map(p => p.id);
+                    }
+                } catch (e) {}
+            }
+
+            if (ids.length < 2) {
+                container.innerHTML = `
+                    <div class="card p-5 text-center border-0 shadow-sm rounded-4">
+                        <i class="bi bi-arrow-left-right text-muted fs-1 mb-3"></i>
+                        <h4 class="fw-bold">No Properties Selected for Comparison</h4>
+                        <p class="text-muted">Select at least 2 properties from our explore listings page to compare them side-by-side.</p>
+                        <a href="properties.html" class="btn btn-pt-primary mx-auto" style="max-width: 200px;">Browse Properties</a>
+                    </div>
+                `;
+                return;
+            }
+
+            try {
+                const res = await PropTrustAPI.compareProperties(ids);
+                renderComparisonMatrix(res);
+            } catch (err) {
+                container.innerHTML = `
+                    <div class="card p-5 text-center border-0 shadow-sm rounded-4 text-danger">
+                        <i class="bi bi-exclamation-triangle fs-1 mb-2"></i>
+                        <h5>Failed to load comparison: ${err.message}</h5>
+                    </div>
+                `;
+            }
+        }
+
+        function renderComparisonMatrix(data) {
+            const container = document.getElementById('compareViewContainer');
+            const props = data.properties;
+            const amenities = data.allAmenityNames || [];
+
+            let html = `
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="table-responsive">
+                        <table class="table table-bordered comparison-table mb-0">
+                            <tbody>
+                                <!-- Header row with images and titles -->
+                                <tr>
+                                    <th>Listing Summary</th>
+                                    ${props.map(p => `
+                                        <td>
+                                            <div class="prop-compare-card">
+                                                <img src="${p.primaryImageUrl || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=400&q=80'}" alt="${p.title}" class="mb-2">
+                                                <h6 class="fw-bold text-dark text-truncate" title="${p.title}">${p.title}</h6>
+                                                <div class="text-primary fw-bold fs-5">${PropTrustAPI.formatPrice(p.price, p.category)}</div>
+                                                <div class="text-muted small mb-2"><i class="bi bi-geo-alt"></i> ${p.city}</div>
+                                                <a href="property-details.html?id=${p.id}" class="btn btn-pt-primary btn-sm w-100">View Details</a>
+                                            </div>
+                                        </td>
+                                    `).join('')}
+                                </tr>
+
+                                <!-- Verification Status -->
+                                <tr>
+                                    <th>Verification Badge</th>
+                                    ${props.map(p => `
+                                        <td>
+                                            ${p.verified ? 
+                                                '<span class="badge bg-success"><i class="bi bi-patch-check-fill me-1"></i> Platform Verified</span>' : 
+                                                '<span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i> Under Review</span>'}
+                                        </td>
+                                    `).join('')}
+                                </tr>
+
+                                <!-- Category & Type -->
+                                <tr>
+                                    <th>Category & Type</th>
+                                    ${props.map(p => `
+                                        <td>
+                                            <span class="badge bg-primary me-1">${p.category}</span>
+                                            <span class="badge bg-light text-dark border">${p.propertyType.replace('_', ' ')}</span>
+                                        </td>
+                                    `).join('')}
+                                </tr>
+
+                                <!-- Bedrooms (BHK) -->
+                                <tr>
+                                    <th>BHK Configuration</th>
+                                    ${props.map(p => `<td><strong>${p.bhk || 1} BHK</strong></td>`).join('')}
+                                </tr>
+
+                                <!-- Bathrooms -->
+                                <tr>
+                                    <th>Bathrooms</th>
+                                    ${props.map(p => `<td>${p.bathrooms || 1} Baths</td>`).join('')}
+                                </tr>
+
+                                <!-- Carpet Area -->
+                                <tr>
+                                    <th>Carpet Area</th>
+                                    ${props.map(p => `<td><strong>${p.carpetAreaSqft || '-'}</strong> sq.ft</td>`).join('')}
+                                </tr>
+
+                                <!-- Price per Sqft -->
+                                <tr>
+                                    <th>Price / sq.ft</th>
+                                    ${props.map(p => {
+                                        if (p.carpetAreaSqft && p.carpetAreaSqft > 0 && p.price > 0 && p.category === 'SALE') {
+                                            const pps = Math.round(Number(p.price) / p.carpetAreaSqft);
+                                            return `<td>₹${pps.toLocaleString('en-IN')} / sq.ft</td>`;
+                                        }
+                                        return `<td>-</td>`;
+                                    }).join('')}
+                                </tr>
+
+                                <!-- Furnishing Status -->
+                                <tr>
+                                    <th>Furnishing</th>
+                                    ${props.map(p => `<td>${(p.furnishingStatus || 'UNFURNISHED').replace('_', ' ')}</td>`).join('')}
+                                </tr>
+
+                                <!-- Parking -->
+                                <tr>
+                                    <th>Parking Availability</th>
+                                    ${props.map(p => `<td>${(p.parkingAvailable || 'NONE').replace('_', ' ')}</td>`).join('')}
+                                </tr>
+
+                                <!-- Construction Status -->
+                                <tr>
+                                    <th>Property Status</th>
+                                    ${props.map(p => `<td>${(p.propertyStatus || 'READY_TO_MOVE').replace('_', ' ')}</td>`).join('')}
+                                </tr>
+
+                                <!-- Address -->
+                                <tr>
+                                    <th>Full Address</th>
+                                    ${props.map(p => `<td class="small text-muted">${p.address}, ${p.city}</td>`).join('')}
+                                </tr>
+
+                                <!-- Amenities Section Header -->
+                                <tr class="table-light">
+                                    <th colspan="${props.length + 1}" class="fw-bold py-2 text-uppercase text-secondary" style="letter-spacing: 0.5px;">Amenities & Facilities Comparison</th>
+                                </tr>
+
+                                <!-- Individual Amenities Checklist -->
+                                ${amenities.map(aName => `
+                                    <tr>
+                                        <th class="fw-normal">${aName}</th>
+                                        ${props.map(p => {
+                                            const hasAmenity = p.amenities && p.amenities.some(a => a.name === aName);
+                                            return hasAmenity ? 
+                                                '<td><i class="bi bi-check-circle-fill text-success fs-5"></i></td>' : 
+                                                '<td><i class="bi bi-x-circle text-muted opacity-50 fs-5"></i></td>';
+                                        }).join('')}
+                                    </tr>
+                                `).join('')}
+
+                                <!-- Actions row -->
+                                <tr>
+                                    <th>Action</th>
+                                    ${props.map(p => `
+                                        <td>
+                                            <a href="property-details.html?id=${p.id}" class="btn btn-pt-primary btn-sm px-3">
+                                                Schedule Visit
+                                            </a>
+                                        </td>
+                                    `).join('')}
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        document.addEventListener('DOMContentLoaded', loadComparison);
+    </script>
+</body>
+</html>
