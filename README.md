@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/35747087/README.md)
 # PropTrust – Smart Real Estate Marketplace
 
 PropTrust is an enterprise-grade, trust-focused real estate marketplace engineered with **Java 21**, **Spring Boot 3**, **Spring Security (JWT)**, **Spring Data JPA (Hibernate)**, **MySQL 8.0**, **Bootstrap 5**, **Chart.js**, and **Leaflet OpenStreetMap**.
